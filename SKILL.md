@@ -1,0 +1,116 @@
+---
+name: srt-whiteboard-animation
+description: Turn a voice recording (and its script or .srt subtitles) into a 9:16 whiteboard / doodle explainer video where a pencil draws text and simple figures in time with the voice. Use for short vertical reflection or psychology explainers for YouTube Shorts, TikTok and Facebook, in sketchbook, notebook or chalkboard style, with optional photo card backgrounds that swipe between scenes.
+---
+
+# SRT Whiteboard Animation
+
+Makes a vertical (1080x1920, 30 fps) hand-drawn explainer from a voice-over.
+A pencil (or chalk) sprite draws every stroke and word, timed to the voice by
+an .srt file. No hand is shown. Everything runs offline with Python + ffmpeg.
+
+## Inputs
+
+- **Voice recording** (mp3/m4a/wav). Required.
+- **Script text** (recommended) or a ready **.srt**. If an .srt is given, use it.
+  If not, make one from the voice (step 2).
+- **Style**: `sketch` (coloured sketchbook, default), `notebook` (ruled paper,
+  highlighter) or `chalk` (green board). Pick what suits the topic if the user
+  leaves it open, and rotate styles across a series.
+- **Card backgrounds** (optional, sketch style only): 9:16 images. Each scene can
+  use a different card; scenes change with a page-swipe.
+
+## Requirements
+
+`pip install pycairo numpy pillow pocketsphinx` and `ffmpeg` on PATH.
+Font: Comic Relief (Google Fonts) installed system-wide. For Tamil/Sinhala text
+use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them).
+
+## Workflow
+
+1. **Set up a project folder**
+   `bash scripts/new_project.sh work/<name> voice.mp3 sketch card1.jpg card2.jpg ...`
+   Cards become `c_1.jpg`, `c_2.jpg`, ... in the folder.
+
+2. **Get the timing (.srt)**
+   - With script: `python3 scripts/make_srt.py work/<name>/vo/rec.mp3 work/<name>/voice.srt script.txt`
+     (matches script words to recognised words, so the text is exact and the times are close).
+   - Without script: `python3 scripts/make_srt.py work/<name>/vo/rec.mp3 work/<name>/voice.srt`
+     (pocketsphinx guesses words; read and correct them before use).
+   - Then print the timing sheet: `python3 scripts/srt_cues.py work/<name>/voice.srt`
+   Never put a word on screen you are unsure the speaker said. Ask the user instead.
+
+3. **Plan scenes from the cues.** One scene per idea, usually 5 to 20 s, 8 to 12
+   scenes for a 2-minute video. Typical arc: title, everyday situation, theory
+   (name + year tag), second theory or study, mid-video call to action
+   (Like / Subscribe / Share buttons), practical takeaways, comment question
+   with buttons, end card.
+   Each item starts on the cue where its words are spoken (use the cue start,
+   plus a small offset for words late in a long cue).
+
+4. **Write `render.py`** in the project folder (see `examples/`). Skeleton:
+   ```python
+   from common import *
+   from srt_cues import load
+   C = load("voice.srt")          # C[i] = (start, end, text)
+   scn(0, C[1][0] - 0.2, [T_("Title *word*", 800, 0.3, 1.0, 90, accent=PLUM)], "c_1.jpg")
+   ...
+   TOTAL = C[-1][1] + 5.0         # leave ~4 s for the end card to finish
+   scn(C[-3][0] - 0.3, TOTAL, endcard_drip(0, C[-3][0], C[-2][0], C[-1][0]), "c_end.jpg")
+   finish(TOTAL, "video.mp4")
+   ```
+   Then `cd work/<name> && python3 render.py video.mp4` (about 1 min per minute of video).
+
+5. **Check the layout**: `bash scripts/sheet.sh work/<name> 3.5 17 30 ...` with
+   times just before each scene ends, then look at `chk/sheet.png`. Fix overlaps,
+   text running into the card's illustration, cut-off words, and items drawn
+   too late. Re-render.
+
+6. **Mix and finish**: `bash scripts/finish.sh work/<name> <TOTAL> Title_Of_Video.mp4`
+   (voice cleaned and loudness-normalised to -16 LUFS, soft synth music at 0.2,
+   2 s fade-out). Deliver the mp4.
+
+## Drawing API (in render.py)
+
+Times are absolute seconds in the video; `scn()` converts them per scene.
+
+- `scn(t0, t1, items, bg_image, cx=540, cy=960)`: a scene with gentle zoom and
+  a page-swipe in from the previous one. Use `scene(...)` for chalk/notebook.
+- `T_(text, y, t0, dur, size, cx=540, maxw=820, accent=COLOR, color=INK)`: text
+  written left to right. Wrap key words in `*stars*` to colour them with
+  `accent`; keep punctuation inside the stars (`*help.*`).
+- `SH(paths, t0, dur, color=INK, w=8, fill=None, pop=False, pulse=0, bob=0)`:
+  strokes drawn by the pencil; `pop=True` makes it appear with a bounce.
+- Shapes (from engine): `circ, arc, bez, rect, rrect, heart, arrow, cloud, sun,
+  zigzag, burst, wave, sparkle, xmark`.
+- Ready items: `fig` (stick person), `person` (elder with hair/glasses/cane),
+  `face`, `phone`, `bub` (speech bubble), `heartp`, `star`, `check`, `xmk`,
+  `sticky`, `tag` (label pill, good for "Author, Year"), `ear_s`, `plantb_s`.
+- Calls to action: `btn(cx, cy, t0, label, icon, fill, pulse)` with `like_icon`,
+  `sub_icon`, `share_icon`, `comment_icon`. Pulse the main one (0.06 to 0.07).
+- End card: `endcard_drip(...)` draws the ear, "I Listen", Listen. Reflect. Grow.,
+  and "Follow for more reflections". Edit the text in `common.py` for another channel.
+- Colours: `INK, RED, BLUE, DEEP, PLUM, GOLD, GOLDT, GREEN, GREENT, GREY, PINK,
+  CARD1, CREAM, ORANGE, TEAL, LAV, BROWN, SKIN`. Chalk adds `CYEL, CPINK, CBLUE,
+  CGREEN, CORANGE, CGREY, WHITE`.
+
+## Layout rules
+
+- Canvas is 1080x1920. Keep text inside x 100 to 980; minimum text size 34,
+  body text 44 to 60, titles 60 to 110.
+- On a card background, measure the empty area first (scale the image to
+  1080x1920) and keep every item inside it. Use a narrower `maxw` and a shifted
+  `cx` when the illustration fills one side.
+- Use darker ink and deeper accents (DEEP, PLUM, RED) on pink or beige cards.
+- One idea per scene; avoid more than about six text lines in a scene.
+- Draw something as each sentence is spoken, so the screen is never still for
+  long, and finish each item before the scene's last half second.
+
+## Script guidance (when asked to write the voice-over too)
+
+About 270 to 300 words for 2 minutes. Open with an ordinary, current-day
+situation, name one psychological and one behavioural theory with author and
+year, give two or three practical takeaways, place one short mid-video line
+("If you'd like more reflections like this, like, subscribe and share it with
+someone who..."), end with a comment question plus "like and subscribe", then
+the channel's sign-off. Add references in APA style. Plain, warm language.
