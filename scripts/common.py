@@ -140,3 +140,23 @@ def logo_endcard(t0, a, b, c, follow=True):
     if follow:
         items.append(TX("Follow for more reflections", 1280, c + 6.2, 1.0, 46, color=LOGO_BLUE, font=tf, bold=False))
     return items
+
+
+
+def shift(items, dy, dx=0):
+    """Move already-built items (SH/TX, nested lists) by dx, dy."""
+    flat = []
+    for it in items:
+        flat += it if isinstance(it, list) else [it]
+    for it in flat:
+        if hasattr(it, "paths"):
+            it.paths = [[(x + dx, y + dy) for x, y in p] for p in it.paths]
+            it.center = (it.center[0] + dx, it.center[1] + dy)
+            it.start = (it.start[0] + dx, it.start[1] + dy); it.end = (it.end[0] + dx, it.end[1] + dy)
+        elif hasattr(it, "lines"):
+            it.lines = [(a + dx, b + dy) + tuple(r) for a, b, *r in it.lines]
+            it.y += dy
+            it.start = (it.start[0] + dx, it.start[1] + dy); it.end = (it.end[0] + dx, it.end[1] + dy)
+        elif hasattr(it, "cy"):
+            it.cx += dx; it.cy += dy
+    return flat

@@ -26,6 +26,23 @@ an .srt file. No hand is shown. Everything runs offline with Python + ffmpeg.
 Font: Comic Relief (Google Fonts) installed system-wide. For Tamil/Sinhala text
 use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them).
 
+## Required in EVERY video (the channel owner's standing rule)
+
+1. **Channel intro first**: `finish.sh` puts `assets/brand/intro.mp4` (20 s, already
+   watermarked) before the video. Never skip it unless the user says so.
+2. **The user's card templates as backgrounds**: always the sketch engine with the
+   cards in `assets/cards/` (copied into every project by new_project.sh):
+   c_frame, c_torn, c_gift, c_petal, c_lace, c_sad, c_mirror, c_friends,
+   c_books, c_drip. Switch cards scene by scene (pick by mood: books for research,
+   gift for the mid-video CTA, petal or frame for the comment CTA, drip for the title).
+   Chalk/notebook papers are not used unless the user asks.
+3. **Logo end card last**: `logo_endcard` on `c_white.jpg`.
+4. **Watermark**: `finish.sh` overlays `assets/brand/watermark.png` (eye icon +
+   @I-listenOfficial) top-left at (36, 124) for the whole main video. Keep the area
+   x < 480, y < 240 empty in every scene; `shift(items, dy)` moves a scene's items down.
+
+Check all four in the contact sheet before delivering.
+
 ## Workflow
 
 1. **Set up a project folder**
@@ -68,7 +85,7 @@ use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them)
 
 6. **Mix and finish**: `bash scripts/finish.sh work/<name> <TOTAL> Title_Of_Video.mp4`
    (voice cleaned and loudness-normalised to -16 LUFS, soft synth music at 0.2,
-   2 s fade-out). Deliver the mp4.
+   2 s fade-out, then intro + watermark added). Deliver the mp4.
 
 ## Drawing API (in render.py)
 
