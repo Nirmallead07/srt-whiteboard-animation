@@ -125,10 +125,11 @@ class SH:
 class TX:
     nohand = False
 
-    def __init__(self, s, y, t0, dur, size=64, color=INK, accent=BLUE, cx=540, maxw=960, lh=1.18):
+    def __init__(self, s, y, t0, dur, size=64, color=INK, accent=BLUE, cx=540, maxw=960, lh=1.18, font=None, bold=True):
+        self.font = font or FONT; self.wt = cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL
         self.t0, self.dur, self.size, self.y = t0, dur, size, y
         tmp = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4))
-        tmp.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); tmp.set_font_size(size)
+        tmp.select_font_face(self.font, cairo.FONT_SLANT_NORMAL, self.wt); tmp.set_font_size(size)
         words = []
         for part in re.split(r"(\*[^*]+\*)", s):
             if not part: continue
@@ -161,7 +162,7 @@ class TX:
             tg -= lw
         ctx.clip()
         wob = math.sin(frame // 4 * 2.1) * 1.0
-        ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(self.size)
+        ctx.select_font_face(self.font, cairo.FONT_SLANT_NORMAL, self.wt); ctx.set_font_size(self.size)
         for x0, base, lw, ws, sp in self.lines:
             x = x0
             for w, col, ww in ws:
@@ -222,6 +223,17 @@ def tag(cx, cy, text, t0, color=GOLD, size=46):
 
 
 # ---------- render ----------
+def loadbg(path):
+    from PIL import Image
+    im = Image.open(path).convert("RGB").resize((W, H), Image.LANCZOS)
+    a = np.array(im)
+    img = np.zeros((H, W, 4), np.uint8); img[..., 0] = a[..., 2]; img[..., 1] = a[..., 1]; img[..., 2] = a[..., 0]; img[..., 3] = 255
+    s = cairo.ImageSurface.create_for_data(memoryview(np.ascontiguousarray(img)), cairo.FORMAT_ARGB32, W, H)
+    out = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    c = cairo.Context(out); c.set_source_surface(s); c.paint()
+    return out
+
+
 def paper():
     rng = np.random.default_rng(3)
     n = np.kron(rng.normal(0, 0.012, (H // 4, W // 4)), np.ones((4, 4)))
@@ -242,7 +254,7 @@ def paper():
 
 
 def render(S, TOTAL, outname, pencil="chalk.png", FADE=0.35):
-    bg = paper()
+    base = paper(); bgs = {}
     pen = cairo.ImageSurface.create_from_png(pencil)
     OFF = (1300, 2350)
     frame_s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
@@ -269,6 +281,11 @@ def render(S, TOTAL, outname, pencil="chalk.png", FADE=0.35):
         T = fi / FPS
         sc = next(s for s in S if s["t0"] <= T < s["t1"] or s is S[-1])
         t, dur = T - sc["t0"], sc["t1"] - sc["t0"]
+        if sc.get("bg"):
+            if sc["bg"] not in bgs: bgs[sc["bg"]] = loadbg(sc["bg"])
+            bg = bgs[sc["bg"]]
+        else:
+            bg = base
         fc.set_source_surface(bg); fc.paint()
         apen = None
         for it in sc["items"]:

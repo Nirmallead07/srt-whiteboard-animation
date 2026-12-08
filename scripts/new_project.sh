@@ -13,6 +13,10 @@ case "$STYLE" in
   notebook) cp "$HERE/doodle_notebook.py" "$D/doodle.py"; cp "$ROOT/assets/pencil.png" "$D/pencil.png" ;;
   *)        cp "$HERE/doodle.py" "$D/doodle.py"; cp "$ROOT/assets/pencil.png" "$D/pencil.png" ;;
 esac
+# fonts and white card for the logo end card
+mkdir -p "$HOME/.fonts"; for f in "$ROOT"/assets/fonts/*.ttf; do [ -f "$HOME/.fonts/$(basename "$f")" ] || cp "$f" "$HOME/.fonts/"; done
+fc-cache -f >/dev/null 2>&1 || true
+cp "$ROOT/assets/c_white.jpg" "$D/c_white.jpg"
 i=1; for img in "$@"; do cp "$img" "$D/c_$i.jpg"; i=$((i+1)); done
 [ -f "$D/c_1.jpg" ] && cp "$D/c_1.jpg" "$D/bg.jpg"
 echo "ready: $D (style $STYLE)"

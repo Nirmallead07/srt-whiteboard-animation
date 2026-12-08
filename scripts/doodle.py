@@ -104,10 +104,11 @@ class SH:
 class TX:
     nohand = False
 
-    def __init__(self, s, y, t0, dur, size=64, color=INK, accent=BLUE, cx=540, maxw=960, lh=1.18):
+    def __init__(self, s, y, t0, dur, size=64, color=INK, accent=BLUE, cx=540, maxw=960, lh=1.18, font=None, bold=True):
         self.t0, self.dur, self.size, self.y = t0, dur, size, y
+        self.font = font or FONT; self.wt = cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL
         tmp = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4))
-        tmp.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); tmp.set_font_size(size)
+        tmp.select_font_face(self.font, cairo.FONT_SLANT_NORMAL, self.wt); tmp.set_font_size(size)
         words = []
         for part in re.split(r"(\*[^*]+\*)", s):
             if not part: continue
@@ -140,7 +141,7 @@ class TX:
             tg -= lw
         ctx.clip()
         wob = math.sin(frame // 4 * 2.1) * 1.0
-        ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(self.size)
+        ctx.select_font_face(self.font, cairo.FONT_SLANT_NORMAL, self.wt); ctx.set_font_size(self.size)
         for x0, base, lw, ws, sp in self.lines:
             x = x0
             for w, col, ww in ws:

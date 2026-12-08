@@ -55,8 +55,8 @@ use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them)
    C = load("voice.srt")          # C[i] = (start, end, text)
    scn(0, C[1][0] - 0.2, [T_("Title *word*", 800, 0.3, 1.0, 90, accent=PLUM)], "c_1.jpg")
    ...
-   TOTAL = C[-1][1] + 5.0         # leave ~4 s for the end card to finish
-   scn(C[-3][0] - 0.3, TOTAL, endcard_drip(0, C[-3][0], C[-2][0], C[-1][0]), "c_end.jpg")
+   TOTAL = C[-1][0] + 8.0         # the logo end card needs about 8 s after "Grow."
+   scn(C[-3][0] - 0.5, TOTAL, logo_endcard(0, C[-3][0], C[-2][0], C[-1][0]), "c_white.jpg")
    finish(TOTAL, "video.mp4")
    ```
    Then `cd work/<name> && python3 render.py video.mp4` (about 1 min per minute of video).
@@ -88,8 +88,14 @@ Times are absolute seconds in the video; `scn()` converts them per scene.
   `sticky`, `tag` (label pill, good for "Author, Year"), `ear_s`, `plantb_s`.
 - Calls to action: `btn(cx, cy, t0, label, icon, fill, pulse)` with `like_icon`,
   `sub_icon`, `share_icon`, `comment_icon`. Pulse the main one (0.06 to 0.07).
-- End card: `endcard_drip(...)` draws the ear, "I Listen", Listen. Reflect. Grow.,
-  and "Follow for more reflections". Edit the text in `common.py` for another channel.
+- End card (use in EVERY video, all styles): `logo_endcard(0, a, b, c)` on
+  `c_white.jpg`. It redraws the channel logo: "Listen. Reflect. Grow." in blue
+  script (each word on its voice cue a, b, c) with a gold-orange-red brush line,
+  then the black serif "I" with the eye inside it (teal iris, heart in the pupil),
+  "Listen" in blue serif with a red heart as the i-dot, the blue ear with sound
+  waves, and "Follow for more reflections". Fonts (DM Serif Display, Courgette)
+  are in assets/fonts and installed by new_project.sh. In chalk/notebook use
+  `scene(..., fade=False, bg="c_white.jpg")`. `endcard_drip` is the old version.
 - Colours: `INK, RED, BLUE, DEEP, PLUM, GOLD, GOLDT, GREEN, GREENT, GREY, PINK,
   CARD1, CREAM, ORANGE, TEAL, LAV, BROWN, SKIN`. Chalk adds `CYEL, CPINK, CBLUE,
   CGREEN, CORANGE, CGREY, WHITE`.
