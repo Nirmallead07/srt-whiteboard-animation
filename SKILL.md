@@ -31,11 +31,32 @@ use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them)
 1. **Channel intro first**: `finish.sh` puts `assets/brand/intro.mp4` (20 s, already
    watermarked) before the video. Never skip it unless the user says so.
 2. **The user's card templates as backgrounds**: always the sketch engine with the
-   cards in `assets/cards/` (copied into every project by new_project.sh):
-   c_frame, c_torn, c_gift, c_petal, c_lace, c_sad, c_mirror, c_friends,
-   c_books, c_drip. Switch cards scene by scene (pick by mood: books for research,
-   gift for the mid-video CTA, petal or frame for the comment CTA, drip for the title).
-   Chalk/notebook papers are not used unless the user asks.
+   cards in `assets/cards/` (copied into every project by new_project.sh). Switch
+   cards scene by scene, pick by mood, and keep every item inside the free area
+   (1080x1920 coordinates):
+
+   | card | picture | free area for drawing |
+   |---|---|---|
+   | c_hands | two hands holding, hearts (support, kindness) | y 240-1180, full width |
+   | c_desk | laptop, mug, plant on a desk (work, study, habits) | y 240-1330, full width |
+   | c_jog | young man jogging, bottom right (habits, health, effort) | y 240-1230 full width; x < 600 down to 1800 |
+   | c_sprout | sprout in a clay pot, bottom left (growth, change) | y 240-1330 full width; x > 540 down to 1800 |
+   | c_study | open notebook, glasses, books, bottom right (research, theory) | y 240-1400 full width; x < 430 down to 1800 |
+   | c_sunrise | sunrise over hills and a path (fresh start, hope) | y 240-1150, full width |
+   | c_books | watercolour book stool (research) | y 240-960 full width; x 600-1020 to 1700 |
+   | c_friends | two friends talking (relationships, CTA) | y 240-840 full width |
+   | c_mirror | girl hugging herself at a mirror (self-worth) | y 240-940 full width |
+   | c_sad | girl looking down, right side (struggle, pain) | x 50-700 (cx 370, maxw 600) |
+   | c_frame | lace frame | x 130-950, y 300-1610 |
+   | c_torn | torn old paper with tape | x 130-940, y 330-1590 |
+   | c_gift | gift box and pen, white sheet (mid-video CTA) | x 110-960, y 350-1580, avoid x < 400 below y 1300 |
+   | c_petal | card among rose petals (comment CTA) | x 170-905, y 460-1475 |
+   | c_lace | lace top and bottom | y 300-1570 |
+   | c_drip | pink paint drip (title) | full |
+
+   Prefer the six newest cards (hands, desk, jog, sprout, study, sunrise) and use
+   each card at most once or twice per video. Chalk/notebook papers are not used
+   unless the user asks.
 3. **Logo end card last**: `logo_endcard` on `c_white.jpg`.
 4. **Watermark**: `finish.sh` overlays `assets/brand/watermark.png` (eye icon +
    @I-listenOfficial) top-left at (36, 124) for the whole main video. Keep the area
