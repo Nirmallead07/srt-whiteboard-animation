@@ -1,5 +1,5 @@
 ---
-name: srt-whiteboard-animation
+name: "srt-whiteboard-animation"
 description: Turn a voice recording (and its script or .srt subtitles) into a 9:16 whiteboard / doodle explainer video where a pencil draws text and simple figures in time with the voice. Use for short vertical reflection or psychology explainers for YouTube Shorts, TikTok and Facebook, in sketchbook, notebook or chalkboard style, with optional photo card backgrounds that swipe between scenes.
 ---
 
@@ -28,8 +28,13 @@ use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them)
 
 ## Required in EVERY video (the channel owner's standing rule)
 
-1. **Channel intro first**: `finish.sh` puts `assets/brand/intro.mp4` (20 s, already
-   watermarked) before the video. Never skip it unless the user says so.
+1. **Channel branding at the start**. For Shorts/Reels (the default): the voice's
+   hook sentence plays first, then the 3-second logo sting `assets/brand/sting.mp4`
+   is cut in, then the rest. Pass the hook time to finish.sh (the pause right after
+   the first sentence: `(C[0][1] + C[1][0]) / 2`). Trim any silence before the first
+   word of the recording first (`ffmpeg -ss <t> -i orig.mp3 rec.mp3`) so the hook
+   starts at once. The full 26.5 s intro (`assets/brand/intro.mp4`, `--intro`) is
+   only for long YouTube videos (6+ minutes) and the channel trailer.
 2. **The user's card templates as backgrounds**: always the sketch engine with the
    cards in `assets/cards/` (copied into every project by new_project.sh). Switch
    cards scene by scene, pick by mood, and keep every item inside the free area
@@ -53,11 +58,18 @@ use PIL with raqm and Noto Sans Tamil/Sinhala (cairo toy text cannot shape them)
    | c_petal | card among rose petals (comment CTA) | x 170-905, y 460-1475 |
    | c_lace | lace top and bottom | y 300-1570 |
    | c_drip | pink paint drip (title) | full |
+   | c_ladder | wooden ladder on lilac wall (goals, step by step, climbing) | y 240-920 full width; x 460-980 down to 1500. Dark ink only |
+   | c_tree | potted green tree on beige wall (calm, steady growth, rest) | y 240-560 full width; x 470-980 down to 1500 |
+   | c_umbrella | beach umbrella, two deck chairs (rest, two people, relationships) | y 240-950, full width |
+   | c_castle | sandcastle, bucket and ball (building something, effort, fragile plans) | y 240-890, full width |
+   | c_palms | two palms with a hammock (rest, balance, slowing down) | y 240-920, full width |
+   | c_boy | boy building sandcastles (childhood, learning, play, patience) | y 240-950, full width |
 
-   Prefer the six newest cards (hands, desk, jog, sprout, study, sunrise) and use
+   Prefer the newer cards (hands, desk, jog, sprout, study, sunrise, and the six added in December: ladder, tree, umbrella, castle, palms, boy) and use
    each card at most once or twice per video. Chalk/notebook papers are not used
    unless the user asks.
-3. **Logo end card last**: `logo_endcard` on `c_white.jpg`.
+3. **Logo end card last**: `logo_endcard` on `c_white.jpg`. Never use `endcard_drip`
+   (the old drawn ear), even when copying an older render.py.
 4. **Watermark**: `finish.sh` overlays `assets/brand/watermark.png` (eye icon +
    @I-listenOfficial) top-left at (36, 124) for the whole main video. Keep the area
    x < 480, y < 240 empty in every scene; `shift(items, dy)` moves a scene's items down.
@@ -104,9 +116,12 @@ Check all four in the contact sheet before delivering.
    text running into the card's illustration, cut-off words, and items drawn
    too late. Re-render.
 
-6. **Mix and finish**: `bash scripts/finish.sh work/<name> <TOTAL> Title_Of_Video.mp4`
+6. **Mix and finish**: `bash scripts/finish.sh work/<name> <TOTAL> Title_Of_Video.mp4 <HOOK>`
    (voice cleaned and loudness-normalised to -16 LUFS, soft synth music at 0.2,
-   2 s fade-out, then intro + watermark added). Deliver the mp4.
+   2 s fade-out, watermark added, and the logo sting cut in at HOOK seconds).
+   Use `--intro` instead of HOOK for long videos. Deliver the mp4.
+   If the recording has no spoken sign-off, still end with `logo_endcard`, timing
+   its three words about 0.8 s apart after the last line.
 
 ## Drawing API (in render.py)
 
